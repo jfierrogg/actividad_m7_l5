@@ -1,0 +1,10 @@
+<h1>Lista de Libros</h1>
+<a href="{% url 'crear_libro' %}">Agregar Nuevo Libro</a>
+<ul>
+    {% for libro in libros %}
+    <li>
+        {{ libro.titulo }} - {{ libro.autor }} ({{ libro.anio }}) <a href="{% url 'editar_libro' libro.id %}">Editar</a>
+        <a href="{% url 'eliminar_libro' libro.id %}">Eliminar</a>
+    </li>
+    {% endfor %}
+</ul>
