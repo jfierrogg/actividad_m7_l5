@@ -4,4 +4,4 @@ from .models import Libro
 class LibroForm(forms.ModelForm):
     class Meta:
         model = Libro
-        fields = ['titulo', 'autor', 'anio']
+        fields = '__all__'

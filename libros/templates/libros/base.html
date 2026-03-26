@@ -19,10 +19,7 @@
         
         <nav>
             {% if user.is_authenticated %}
-                <a href="{% url 'listar_libros' %}">Inicio</a> | 
-                <a href="{% url 'crear_libro' %}">Agregar Nuevo Libro</a> |
                 <span style="margin-left: 20px;"><b>👤 Hola, {{ user.username }}</b></span> |
-                
                 <form action="{% url 'logout' %}" method="post" style="display:inline;">
                     {% csrf_token %}
                     <button type="submit" class="btn-link">Cerrar Sesión</button>
@@ -41,7 +38,7 @@
     <br><br>
     <hr>
     <footer>
-        <p><small>Actividad M7 - Django CRUD con Autenticación</small></p>
+        <p><small>- Django CRUD</small></p>
     </footer>
 </body>
 </html>
