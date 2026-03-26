@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Mi Librería{% endblock %}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; max-width: 800px; margin: 0 auto; padding: 20px; }
+        nav { background-color: #f4f4f4; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .btn-link { background: none; border: none; color: #d9534f; cursor: pointer; text-decoration: underline; font-size: 16px; padding: 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <header>
+        <h2>📚 Sistema de Gestión de Libros</h2>
+        
+        <nav>
+            {% if user.is_authenticated %}
+                <span style="margin-left: 20px;"><b>👤 Hola, {{ user.username }}</b></span> |
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-link">Cerrar Sesión</button>
+                </form>
+            {% else %}
+                <p style="margin: 0;">Por favor, inicia sesión para continuar.</p>
+            {% endif %}
+        </nav>
+    </header>
+    
+    <main>
+        {% block contenido %}
+        {% endblock %}
+    </main>
+
+    <br><br>
+    <hr>
+    <footer>
+        <p><small>- Django CRUD</small></p>
+    </footer>
+</body>
+</html>

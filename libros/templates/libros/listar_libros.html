@@ -3,6 +3,7 @@
 {% block titulo %}Mis Libros{% endblock %}
 
 {% block contenido %}
+
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h1 style="color: #333;">📚 Mi Colección de Libros</h1>
         <button onclick="abrirModal('modalAgregar')" style="background-color: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: 0.3s;">
@@ -10,15 +11,19 @@
         </button>
     </div>
 
+    {% if exito == 'true' %}
+        <div style="background-color: #d4edda; color: #155724; padding: 15px; margin-bottom: 20px; border-radius: 5px; border: 1px solid #c3e6cb; font-weight: bold; text-align: center;">
+            ✅ ¡Operación realizada con éxito!
+        </div>
+    {% endif %}
+
     <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
         <form method="GET" style="display: flex; gap: 10px; align-items: center; margin: 0;">
             <label style="font-weight: bold; color: #333;">Buscar:</label>
             <input type="text" name="q" value="{{ query }}" placeholder="Título, autor o ISBN..." style="padding: 10px; width: 300px; border: 1px solid #ccc; border-radius: 5px;">
-            
             <button type="submit" style="background-color: #17a2b8; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold;">🔍 Buscar</button>
-            
             {% if query %}
-                <a href="{% url 'listar_libros' %}" style="background-color: #6c757d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">✖️ Limpiar Filtro</a>
+                <a href="{% url 'listar_libros' %}" style="background-color: #6c757d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">✖️ Limpiar</a>
             {% endif %}
         </form>
     </div>
@@ -69,13 +74,12 @@
                         </div>
                         <div>
                             <label style="font-weight: bold; color: #555; display: block; margin-bottom: 5px;">ISBN:</label>
-                            <input type="number" name="isbn" value="{{ libro.isbn|default_if_none:'' }}" min="0" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                            <input type="text" name="isbn" value="{{ libro.isbn|default_if_none:'' }}" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
                         </div>
                         <div>
                             <label style="font-weight: bold; color: #555; display: block; margin-bottom: 5px;">SKU:</label>
-                            <input type="number" name="sku" value="{{ libro.sku|default_if_none:'' }}" min="0" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                            <input type="text" name="sku" value="{{ libro.sku|default_if_none:'' }}" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
                         </div>
-                        
                         <div style="display: flex; justify-content: space-between; margin-top: 15px;">
                             <button type="submit" style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 48%;">Actualizar</button>
                             <button type="button" onclick="cerrarModal('modalEditar{{ libro.id }}')" style="background-color: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 48%;">Cancelar</button>
@@ -87,8 +91,7 @@
             <div id="modalEliminar{{ libro.id }}" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center;">
                 <div style="background-color: white; width: 400px; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); text-align: center;">
                     <h2 style="margin-top: 0; color: #dc3545;">⚠️ Advertencia</h2>
-                    <p style="font-size: 16px;">¿Estás seguro de que deseas eliminar permanentemente el libro <strong>"{{ libro.titulo }}"</strong>?</p>
-                    
+                    <p style="font-size: 16px;">¿Deseas eliminar permanentemente <strong>"{{ libro.titulo }}"</strong>?</p>
                     <form action="{% url 'eliminar_libro' libro.id %}" method="POST" style="margin-top: 25px;">
                         {% csrf_token %}
                         <div style="display: flex; justify-content: space-between;">
@@ -101,7 +104,7 @@
 
             {% empty %}
             <tr>
-                <td colspan="5" style="padding: 20px; text-align: center; color: #666;">No se encontraron libros. ¡Intenta buscar otra palabra o agrega uno nuevo!</td>
+                <td colspan="5" style="padding: 20px; text-align: center; color: #666;">No se encontraron libros. ¡Agrega uno nuevo!</td>
             </tr>
             {% endfor %}
         </tbody>
@@ -111,6 +114,12 @@
         <div style="background-color: white; width: 400px; padding: 30px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);">
             <h2 style="margin-top: 0; color: #333; text-align: center;">✨ Registrar Libro</h2>
             
+            {% if error == 'duplicado' %}
+                <div style="background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #f5c6cb; font-size: 14px; text-align: center;">
+                    ❌ <b>Error:</b> Ese ISBN o SKU ya existe.
+                </div>
+            {% endif %}
+
             <form action="{% url 'crear_libro' %}" method="POST" style="display: flex; flex-direction: column; gap: 15px;">
                 {% csrf_token %}
                 <div>
@@ -127,16 +136,16 @@
                 </div>
                 <div>
                     <label style="font-weight: bold; color: #555; display: block; margin-bottom: 5px;">ISBN:</label>
-                    <input type="number" name="isbn" min="0" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                    <input type="text" name="isbn" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
                 </div>
                 <div>
                     <label style="font-weight: bold; color: #555; display: block; margin-bottom: 5px;">SKU:</label>
-                    <input type="number" name="sku" min="0" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
+                    <input type="text" name="sku" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;">
                 </div>
                 
                 <div style="display: flex; justify-content: space-between; margin-top: 15px;">
                     <button type="submit" style="background-color: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 48%;">Guardar</button>
-                    <button type="button" onclick="cerrarModal('modalAgregar')" style="background-color: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 48%;">Cancelar</button>
+                    <a href="{% url 'listar_libros' %}" style="background-color: #6c757d; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 48%; text-align: center; text-decoration: none; box-sizing: border-box;">Cancelar</a>
                 </div>
             </form>
         </div>
@@ -149,5 +158,12 @@
         function cerrarModal(id_del_modal) {
             document.getElementById(id_del_modal).style.display = 'none';
         }
+
+        // ¡ESTA ES LA MAGIA QUE DEJA EL FORMULARIO ABIERTO SI HAY ERROR!
+        window.onload = function() {
+            {% if error == 'duplicado' %}
+                abrirModal('modalAgregar');
+            {% endif %}
+        };
     </script>
 {% endblock %}
